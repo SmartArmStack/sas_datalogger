@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-sudo apt-get update && sudo apt-get upgrade -y
+sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y
 sudo apt-get install -y libxcb-cursor-dev
 python3 -m pip install PyQt6 pyqtgraph --break-system-packages
 # The apt scipy is built for numpy 1, so it fails to import ("numpy.core.multiarray failed to import")
