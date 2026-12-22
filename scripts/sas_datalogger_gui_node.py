@@ -60,7 +60,7 @@ class DataloggerWindow(QMainWindow):
         # rclpy issue 912
         self.datalogger.declare_parameter(
             'whitelist',
-            [""],
+            [" "],
             ParameterDescriptor
             (
                 type=ParameterType.PARAMETER_STRING_ARRAY
@@ -107,20 +107,12 @@ class DataloggerWindow(QMainWindow):
                     if key not in self.whitelist:
                         continue
 
-                if isinstance(value[-1], np.ndarray):
-                    datum = np.squeeze(value)[-1]
-                    if len(datum.shape) > 1:
-                        continue # Ignore matrices, no real way to plot them.
-
-                datum = value[-1]
-
-                if isinstance(datum, str):
+                if isinstance(value[-1], str):
                     continue # Ignore strings, no real way to plot them.
 
-                if len(datum) > 1:
-                    datum = np.squeeze(datum)
-                else:
-                    datum = datum[-1]  # It's received as a pair, for instance ('d', 5.0)
+                datum = np.atleast_1d(np.squeeze(value[-1]))
+                if datum.ndim > 1:
+                    continue # Ignore matrices, no real way to plot them.
 
                 if key in self.realtime_graphs_dict:
                     self.realtime_graphs_dict[key].update(datum)
