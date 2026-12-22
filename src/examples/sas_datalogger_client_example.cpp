@@ -55,7 +55,7 @@ int main(int argc, char** argv)
         RCLCPP_WARN_STREAM_ONCE(node->get_logger(),
                                 "*******RUN THIS EXAMPLE WITH THE LAUNCH FILE, NOT THE BINARY DIRECTLY.*******");
         RCLCPP_WARN_STREAM_ONCE(node->get_logger(),
-                                "Run with 'ros2 launch sas_datalogger sas_datalogger_client_example_launch.py'");
+                                "Run with 'ros2 launch sas_datalogger sas_datalogger_client_cpp_example_launch.py'");
         RCLCPP_WARN_STREAM_ONCE(node->get_logger(),
                                 "*****************************************************************************");
 
