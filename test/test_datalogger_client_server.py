@@ -26,6 +26,7 @@ import time
 import numpy as np
 import pytest
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.utilities import ok, try_shutdown
 from scipy.io import loadmat
 
@@ -54,7 +55,10 @@ def rclpy_context():
 
 def _pump(client_node, datalogger):
     rclcpp_spin_some(client_node)
-    rclpy.spin_once(datalogger, timeout_sec=0.0)
+    try:
+        rclpy.spin_once(datalogger, timeout_sec=0.0)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
 
 
 def _wait_until(predicate, client_node, datalogger, timeout=TIMEOUT):

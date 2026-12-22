@@ -23,6 +23,7 @@ import pathlib
 import numpy as np
 import pytest
 import rclpy
+from rclpy.utilities import try_shutdown
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -47,6 +48,7 @@ def open_window(application):
     """Provide a function that opens the node's window, and only updates it when a test asks for it."""
     path = pathlib.Path(__file__).parent.parent / "scripts" / "sas_datalogger_gui_node.py"
     spec = importlib.util.spec_from_file_location("sas_datalogger_gui_node", path)
+    assert spec is not None and spec.loader is not None
     gui_node = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gui_node)
     windows = []
@@ -58,7 +60,7 @@ def open_window(application):
         return windows[-1]
 
     yield open_window
-    rclpy.try_shutdown()
+    try_shutdown()
     for window in windows:
         window.datalogger_spin_thread.join(timeout=10)
         window.close()
