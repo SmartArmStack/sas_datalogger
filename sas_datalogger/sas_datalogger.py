@@ -96,7 +96,8 @@ class SASDatalogger(Node):
         # Append value to dictionary
         if len(msg.value) > 0:
             if len(msg.layout) == 2:
-                self.data[msg.name].append(numpy.asarray(msg.value).reshape(msg.layout))
+                # The client sends matrices column by column
+                self.data[msg.name].append(numpy.asarray(msg.value).reshape(msg.layout, order="F"))
             else:
                 self.data[msg.name].append(msg.value)
         else:

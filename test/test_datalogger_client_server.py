@@ -26,7 +26,6 @@ import time
 import numpy as np
 import pytest
 import rclpy
-from rclpy.executors import ExternalShutdownException
 from rclpy.utilities import ok, try_shutdown
 from scipy.io import loadmat
 
@@ -55,12 +54,7 @@ def rclpy_context():
 
 def _pump(client_node, datalogger):
     rclcpp_spin_some(client_node)
-    try:
-        rclpy.spin_once(datalogger, timeout_sec=0.0)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    except Exception:
-        pass
+    rclpy.spin_once(datalogger, timeout_sec=0.0)
 
 
 def _wait_until(predicate, client_node, datalogger, timeout=TIMEOUT):
@@ -109,18 +103,20 @@ def test_log_vector(client_server_pair):
     assert _wait_until(logged, client_node, datalogger)
 
 
-def test_log_matrix(client_server_pair):
+@pytest.mark.parametrize("matrix", [
+    np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]),
+    np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], order="F"),
+    np.arange(20.0).reshape(4, 5, order="F")[1:3, 1:4],
+    [[1, 2, 3], [4, 5, 6]],
+], ids=["by_rows", "by_columns", "part_of_a_larger_matrix", "list"])
+def test_log_matrix(client_server_pair, matrix):
     client, datalogger, client_node = client_server_pair
-    matrix = [[1.0, 2.0], [3.0, 4.0]]
     def logged():
         client.log("matrix", matrix)
-        stored = datalogger.data.get("matrix")
-        # The C++ client packs Eigen column-major, so the stored sample is
-        # the transpose of the row-major input.
-        return bool(stored) and np.allclose(
-            np.asarray(stored[-1]), np.asarray(matrix).T)
+        return bool(datalogger.data.get("matrix"))
 
     assert _wait_until(logged, client_node, datalogger)
+    assert datalogger.data["matrix"][0].tolist() == np.asarray(matrix).tolist()
 
 
 def test_log_string(client_server_pair):
@@ -168,3 +164,22 @@ def test_save_persists_mat_file(client_server_pair, tmp_path):
     loaded = loadmat(filename)
     assert np.allclose(loaded["saved"].ravel(), [42.0])
     assert datalogger.data == {}
+
+
+def test_saves_when_the_node_ends(rclpy_context, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    matrix = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+    client_node = rclcpp_Node("datalogger_ending_client_node")
+    client = DataloggerClient(client_node)
+    with SASDatalogger(node_name="datalogger_ending_server_node") as datalogger:
+        def logged():
+            client.log("ending_matrix", matrix)
+            client.log("ending_label", "hello")
+            return {"ending_matrix", "ending_label"} <= set(datalogger.data)
+
+        assert _wait_until(logged, client_node, datalogger)
+
+    filename, = tmp_path.glob("sas_log_*.mat")
+    loaded = loadmat(filename)
+    assert loaded["ending_matrix"][0].tolist() == matrix.tolist()
+    assert loaded["ending_label"][0] == "hello"

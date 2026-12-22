@@ -23,6 +23,21 @@ docker compose up
 
 The saved `.mat` file will be located at `~/sas_datalogger/docker/sas_datalogger_example/logs`.
 
+### Reading the file
+
+The first dimension of each variable is the sample. For instance, in MATLAB, sample `k` of what the example logs is:
+
+```matlab
+value_double(k)      % a number
+v(k,:)               % a vector
+squeeze(A(k,:,:))    % a matrix
+value_string(k,:)    % a text
+```
+
+> [!NOTE]
+> Versions up to `26.12.11170846` mixed up the elements of matrices. In their files, sample `k` of a matrix with `r` rows
+> and `c` columns is `reshape(squeeze(A(k,:,:))', r, c)`. Numbers, vectors and texts were not affected.
+
 ## ROS 2 Nodes & Parameters
 
 This package provides a datalogger server and suitable client APIs in C++ and
