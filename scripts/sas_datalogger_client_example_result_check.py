@@ -23,30 +23,41 @@
 #
 # ################################################################
 
-import glob
-import os
+"""Check the files that the datalogger saved while one of the example clients was running.
 
+Run it in the folder with the files. It ends with an error if a file does not have what the examples log.
+"""
+
+import pathlib
+
+import numpy as np
 import scipy.io
 
 
-def main():
-    current_working_directory = os.getcwd()
-    filenames = glob.glob(rf"{current_working_directory}/*")
-    print(filenames)
-    filenames = glob.glob(rf"{current_working_directory}/*.mat")
-    absolute_file_path = filenames[0]
-    print(f"Try to open file {absolute_file_path}")
-    mat = scipy.io.loadmat(absolute_file_path)
+def check(filename):
+    data = scipy.io.loadmat(filename)
+    for name, samples in data.items():
+        print(f"For element = {name}, the stored value was {samples}")
+        if isinstance(samples, np.ndarray):
+            print(f"With shape = {samples.shape}")
 
-    if mat is not None:
-        for key in mat:
-            print(f"For element = {key}, the stored value was {mat[key]}")
-            try:
-                print(f"With shape = {mat[key].shape}")
-            except Exception:
-                pass
-    else:
-        print("Error loading mat file, or mat file empty")
+    # The matrix is 3x4 in the C++ example and 4x3 in the Python example, and has the same numbers row by row
+    shape = data["A"].shape[1:]
+    assert sorted(shape) == [3, 4], f"The samples of A have the shape {shape}"
+    assert (data["A"] == np.arange(1, 13).reshape(shape)).all(), "The samples of A are wrong"
+    assert (data["v"].reshape(-1, 5) == [1, 5, 10, 15, 20]).all(), "The samples of v are wrong"
+    assert all(text == "Hello world!" for text in data["value_string"]), "The samples of value_string are wrong"
+
+
+def main():
+    filenames = sorted(pathlib.Path.cwd().glob("*.mat"))
+    if not filenames:
+        raise SystemExit(f"There are no .mat files in {pathlib.Path.cwd()}")
+    for filename in filenames:
+        print(f"Checking {filename}")
+        check(filename)
+    print(f"The examples were logged correctly in {len(filenames)} file(s).")
+
 
 if __name__ == "__main__":
     main()

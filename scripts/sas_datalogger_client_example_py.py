@@ -24,6 +24,8 @@
 # ################################################################
 
 # Author: Murilo M. Marinho, email: murilomarinho@ieee.org
+import time
+
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -76,6 +78,11 @@ def main(args=None):
 
             rclcpp_spin_some(rclcpp_node)
             clock.update_and_sleep()
+
+        # The values are sent in the background, so those that have not arrived when the program ends are lost.
+        print("Logging ended. End it with CTRL+C, and then the `sas_datalogger_node` to save the .mat file.")
+        while True:
+            time.sleep(1)
 
     except KeyboardInterrupt:
         print("Interrupted by user")
