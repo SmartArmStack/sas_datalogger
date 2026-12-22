@@ -38,15 +38,16 @@ namespace sas
  *
  * DataloggerClient provides methods to publish various types (matrices,
  * vectors, scalars and strings) as `sas_msgs::msg::LogDatum` messages.
- * It is intended for runtime logging and can also request saving logged
- * data to a file via the `save` method.
+ * It is intended for runtime logging. The datalogger node saves the data
+ * to a file when it ends.
+ *
+ * The messages are sent in the background, so those that have not arrived
+ * when the program ends are lost. Keep a program that ends right after its
+ * last `log` alive for about a second more.
  */
 class DataloggerClient : private sas::Object
 {
 private:
-    //ros::ServiceClient sc_save;
-    //sas_datalogger::Save     sm_save;
-
     rclcpp::Publisher<sas_msgs::msg::LogDatum>::SharedPtr publisher_log_;
 
 public:
@@ -97,13 +98,6 @@ public:
      * @param value The string value to log.
      */
     void log(const std::string& name, const std::string& value);
-
-    /**
-     * @brief Request saving the logged data to the specified filename.
-     *
-     * @param filename Path to the file where data should be saved.
-     */
-    void save(const std::string& filename);
 };
 
 }  // namespace sas

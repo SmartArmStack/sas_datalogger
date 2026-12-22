@@ -43,7 +43,9 @@ void DataloggerClient::log(const std::string& name, const Eigen::Ref<const Eigen
     sas_msgs::msg::LogDatum msg;
 
     msg.name = name;
-    msg.value = std::vector<double>(value.data(), value.data() + value.rows() * value.cols());
+    // Column by column. A part of a larger matrix is not in one piece in memory, so it can't be copied as an array
+    msg.value.resize(value.size());
+    Eigen::Map<Eigen::MatrixXd>(msg.value.data(), value.rows(), value.cols()) = value;
     msg.layout = {int(value.rows()), int(value.cols())};
     msg.strvalue = std::string("");
 
