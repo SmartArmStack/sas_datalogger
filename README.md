@@ -9,7 +9,7 @@
 ```bash
 mkdir -p ~/sas_datalogger/docker/sas_datalogger_example
 cd ~/sas_datalogger/docker/sas_datalogger_example
-curl -OL curl -OL https://raw.githubusercontent.com/SmartArmStack/sas_datalogger/refs/heads/jazzy/docker/sas_datalogger_example/compose.yml
+curl -OL https://raw.githubusercontent.com/SmartArmStack/sas_datalogger/refs/heads/jazzy/docker/sas_datalogger_example/compose.yml
 
 docker compose up
 ```
