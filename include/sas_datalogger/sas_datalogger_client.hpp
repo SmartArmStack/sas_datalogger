@@ -65,7 +65,7 @@ public:
      * @return true when enabled and ready to publish messages.
      * @return false otherwise.
      */
-    bool is_enabled(int server_count = 1) const;
+    [[nodiscard]] bool is_enabled(int server_count = 1) const;
 
     /**
      * @brief Log a matrix (Eigen::MatrixXd) or vector (Eigen::VectorXd) value under the given name.

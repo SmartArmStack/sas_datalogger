@@ -52,9 +52,9 @@ protected:
     LogDatum logged(const T& value)
     {
         const std::string name = ::testing::UnitTest::GetInstance()->current_test_info()->name();
-        LogDatum::SharedPtr received;
+        LogDatum::ConstSharedPtr received;
         const auto subscription = node_->create_subscription<LogDatum>("/sas_datalogger/log", 100,
-                                                                       [&](LogDatum::SharedPtr msg)
+                                                                       [&](const LogDatum::ConstSharedPtr& msg)
                                                                        {
                                                                            if (msg->name == name)
                                                                                received = msg;
@@ -75,7 +75,7 @@ TEST_F(DataloggerClientTest, IsEnabledWhenSomeoneListens)
 {
     EXPECT_FALSE(client_.is_enabled());
     const auto subscription =
-        node_->create_subscription<LogDatum>("/sas_datalogger/log", 100, [](LogDatum::SharedPtr) {});
+        node_->create_subscription<LogDatum>("/sas_datalogger/log", 100, [](const LogDatum::ConstSharedPtr&) {});
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
     while (!client_.is_enabled() && std::chrono::steady_clock::now() < deadline)
     {

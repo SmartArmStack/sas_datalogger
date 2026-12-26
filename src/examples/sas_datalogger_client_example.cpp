@@ -29,7 +29,9 @@
 /*********************************************
  * SIGNAL HANDLER
  * *******************************************/
-#include <signal.h>
+#include <csignal>
+// The signal handler can only reach a global variable.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 static std::atomic_bool kill_this_process(false);
 void sig_int_handler(int)
 {
@@ -83,7 +85,7 @@ int main(int argc, char** argv)
             datalogger_client.log("v", v);
             datalogger_client.log("two_v", v + v);
 
-            std::vector<double> std_v = {2, 4, 6, 8, 10};
+            const std::vector<double> std_v = {2, 4, 6, 8, 10};
             datalogger_client.log("std_v", std_v);
 
             datalogger_client.log("value_double", 5);
